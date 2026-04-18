@@ -1,0 +1,540 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover"
+    />
+    <title>IRMACARE - Kas Kepedulian</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <!-- CSS Modal Notification -->
+    <div id="customModal" class="custom-modal">
+      <div class="custom-modal-overlay"></div>
+      <div class="custom-modal-container">
+        <div class="custom-modal-icon" id="modalIcon">
+          <i class="fas fa-question-circle"></i>
+        </div>
+        <h3 id="modalTitle" class="custom-modal-title">Konfirmasi</h3>
+        <p id="modalMessage" class="custom-modal-message">Apakah Anda yakin?</p>
+        <div class="custom-modal-buttons">
+          <button id="modalCancelBtn" class="modal-btn modal-btn-cancel">
+            Batal
+          </button>
+          <button id="modalConfirmBtn" class="modal-btn modal-btn-confirm">
+            Ya, Lanjutkan
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- CSS Toast Notification -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <!-- Mobile Header -->
+    <div class="mobile-header" id="mobileHeader">
+      <div class="hamburger" id="mobileHamburger">
+        <i class="fas fa-bars"></i>
+      </div>
+      <div class="mobile-header-title">
+        <i class="fas fa-hand-holding-heart"></i><span>IRMACARE</span>
+      </div>
+      <div class="mobile-header-placeholder"></div>
+    </div>
+
+    <div class="overlay" id="overlay"></div>
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="logo">
+        <div class="logo-icon"><i class="fas fa-hand-holding-heart"></i></div>
+        <div class="logo-text">
+          <h2>IRMACARE</h2>
+          <p>Kas Kepedulian</p>
+        </div>
+      </div>
+      <nav>
+        <button class="nav-btn active" data-page="dashboard">
+          <i class="fas fa-chart-pie"></i><span>Dashboard</span>
+        </button>
+        <button class="nav-btn" data-page="donation">
+          <i class="fas fa-hand-holding-heart"></i><span>Donasi</span>
+        </button>
+        <button class="nav-btn" data-page="campaign">
+          <i class="fas fa-bullhorn"></i><span>Campaign</span>
+        </button>
+        <button class="nav-btn" data-page="distribution">
+          <i class="fas fa-receipt"></i><span>Penyaluran</span>
+        </button>
+        <button class="nav-btn" data-page="beneficiaries">
+          <i class="fas fa-users"></i><span>Penerima</span>
+        </button>
+        <button class="nav-btn" data-page="transactions">
+          <i class="fas fa-exchange-alt"></i><span>Riwayat</span>
+        </button>
+        <button class="nav-btn" data-page="report">
+          <i class="fas fa-file-pdf"></i><span>Laporan</span>
+        </button>
+        <button class="nav-btn" data-page="whatsapp">
+          <i class="fab fa-whatsapp"></i><span>Info WA</span>
+        </button>
+        <button class="nav-btn" data-page="reset">
+          <i class="fas fa-sync-alt"></i><span>Reset Data</span>
+        </button>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="quote-badge">
+          <i class="fas fa-quote-left"></i><span>Berbagi Kebahagiaan</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <div class="top-header">
+        <div class="header-title">
+          <h1>Kas Kepedulian <span class="gradient-text">IRMACARE</span></h1>
+          <p>Menebar Kebaikan, Merangkul Sesama</p>
+        </div>
+        <div class="live-clock" id="liveClock"></div>
+      </div>
+
+      <!-- Dashboard -->
+      <div id="page-dashboard" class="page active">
+        <div class="stats-grid">
+          <div class="stat-card income">
+            <div class="stat-icon">
+              <i class="fas fa-hand-holding-heart"></i>
+            </div>
+            <div class="stat-info">
+              <span>Total Donasi</span>
+              <h2 id="totalIncome">Rp 0</h2>
+            </div>
+          </div>
+          <div class="stat-card outcome">
+            <div class="stat-icon"><i class="fas fa-hands-helping"></i></div>
+            <div class="stat-info">
+              <span>Total Penyaluran</span>
+              <h2 id="totalExpense">Rp 0</h2>
+            </div>
+          </div>
+          <div class="stat-card balance">
+            <div class="stat-icon"><i class="fas fa-piggy-bank"></i></div>
+            <div class="stat-info">
+              <span>Saldo Tersedia</span>
+              <h2 id="totalBalance">Rp 0</h2>
+            </div>
+          </div>
+          <div class="stat-card donors">
+            <div class="stat-icon"><i class="fas fa-user-friends"></i></div>
+            <div class="stat-info">
+              <span>Total Donatur</span>
+              <h2 id="donorCount">0</h2>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <i class="fas fa-chart-line"></i>
+            <h3>Tren Donasi 7 Hari Terakhir</h3>
+          </div>
+          <div class="chart-container"><canvas id="trendChart"></canvas></div>
+        </div>
+
+        <div class="info-banner">
+          <i class="fas fa-quote-right"></i
+          ><span
+            >"Sebaik-baik manusia adalah yang paling bermanfaat bagi orang
+            lain"</span
+          >
+        </div>
+      </div>
+
+      <!-- Donasi -->
+      <div id="page-donation" class="page">
+        <div class="card">
+          <div class="card-title">
+            <i class="fas fa-hand-holding-heart"></i>
+            <h3>Form Donasi</h3>
+          </div>
+          <div class="info-banner" style="background: #e8f5e9">
+            <i class="fas fa-info-circle"></i
+            ><span>💖 Donasi bebas nominal. Setiap rupiah sangat berarti.</span>
+          </div>
+
+          <div class="form-group">
+            <label><i class="fas fa-bullhorn"></i> Pilih Campaign</label>
+            <select id="campaignSelect" class="form-control"></select>
+          </div>
+
+          <div class="form-group">
+            <label><i class="fas fa-coins"></i> Nominal Donasi</label>
+            <div class="preset-buttons">
+              <button type="button" class="preset-btn" data-amount="10000">
+                Rp10.000
+              </button>
+              <button type="button" class="preset-btn" data-amount="25000">
+                Rp25.000
+              </button>
+              <button type="button" class="preset-btn" data-amount="50000">
+                Rp50.000
+              </button>
+              <button type="button" class="preset-btn" data-amount="100000">
+                Rp100.000
+              </button>
+              <button type="button" class="preset-btn" data-amount="250000">
+                Rp250.000
+              </button>
+              <button type="button" class="preset-btn" data-amount="500000">
+                Rp500.000
+              </button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label
+              ><i class="fas fa-pencil-alt"></i> Atau Masukkan Nominal
+              Sendiri</label
+            >
+            <input
+              type="number"
+              id="customAmount"
+              placeholder="Masukkan nominal donasi..."
+              class="form-control"
+            />
+          </div>
+
+          <div class="form-group">
+            <label><i class="fas fa-user"></i> Nama Donatur</label>
+            <input
+              type="text"
+              id="donorName"
+              placeholder="Contoh: Bapak Agung (opsional)"
+              class="form-control"
+            />
+          </div>
+
+          <div class="form-group">
+            <label><i class="fas fa-comment"></i> Pesan & Doa</label>
+            <textarea
+              id="donorMessage"
+              rows="3"
+              placeholder="Tulis pesan atau doa..."
+              class="form-control"
+            ></textarea>
+          </div>
+
+          <button id="submitDonationBtn" class="btn-primary">
+            <i class="fas fa-hand-holding-heart"></i> Salurkan Donasi
+          </button>
+        </div>
+      </div>
+
+      <!-- Campaign -->
+      <div id="page-campaign" class="page">
+        <div class="card">
+          <div class="card-title">
+            <i class="fas fa-bullhorn"></i>
+            <h3>Daftar Campaign</h3>
+            <button id="addCampaignBtn" class="btn-success">
+              <i class="fas fa-plus"></i> Tambah
+            </button>
+          </div>
+          <div id="campaignList" class="campaign-list"></div>
+        </div>
+      </div>
+
+      <!-- Penyaluran -->
+      <div id="page-distribution" class="page">
+        <div class="card">
+          <div class="card-title">
+            <i class="fas fa-hands-helping"></i>
+            <h3>Catat Penyaluran Dana</h3>
+          </div>
+          <form id="distributionForm">
+            <div class="form-group">
+              <label>📋 Keterangan</label
+              ><input
+                type="text"
+                id="distributionDesc"
+                class="form-control"
+                placeholder="Contoh: Santunan anak yatim"
+                required
+              />
+            </div>
+            <div class="form-group">
+              <label>💰 Jumlah (Rp)</label
+              ><input
+                type="number"
+                id="distributionAmount"
+                class="form-control"
+                placeholder="Nominal"
+                required
+                min="1"
+              />
+            </div>
+            <div class="form-group">
+              <label>👥 Penerima</label
+              ><input
+                type="text"
+                id="distributionRecipient"
+                class="form-control"
+                placeholder="Nama penerima"
+                required
+              />
+            </div>
+            <div class="form-group">
+              <label>📌 Campaign Terkait</label
+              ><select id="distributionCampaign" class="form-control"></select>
+            </div>
+            <button type="submit" class="btn-primary">
+              <i class="fas fa-check-circle"></i> Catat Penyaluran
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Penerima Manfaat -->
+      <div id="page-beneficiaries" class="page">
+        <div class="card">
+          <div class="card-title">
+            <i class="fas fa-users"></i>
+            <h3>Daftar Penerima Manfaat</h3>
+            <button id="addBeneficiaryBtn" class="btn-success">
+              <i class="fas fa-plus"></i> Tambah
+            </button>
+          </div>
+          <div id="beneficiariesList" class="beneficiaries-list"></div>
+        </div>
+      </div>
+
+      <!-- Riwayat Transaksi -->
+      <div id="page-transactions" class="page">
+        <div class="card">
+          <div class="card-title">
+            <i class="fas fa-history"></i>
+            <h3>Riwayat Transaksi</h3>
+            <button
+              id="clearAllBtn"
+              class="btn-danger"
+              style="padding: 8px 16px"
+            >
+              <i class="fas fa-trash-alt"></i> Hapus Semua
+            </button>
+          </div>
+          <div id="transactionsList" class="transactions-list"></div>
+        </div>
+      </div>
+
+      <!-- Laporan PDF -->
+      <div id="page-report" class="page">
+        <div class="card">
+          <div class="card-title">
+            <i class="fas fa-file-pdf"></i>
+            <h3>Cetak Laporan</h3>
+          </div>
+          <div class="report-controls">
+            <select id="monthSelect" class="form-control"></select>
+            <button id="printReportBtn" class="btn-primary">
+              <i class="fas fa-print"></i> Cetak PDF
+            </button>
+          </div>
+          <div class="report-preview">
+            <p class="text-muted">
+              Pilih bulan, klik "Cetak PDF" untuk download laporan.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- WhatsApp -->
+      <div id="page-whatsapp" class="page">
+        <div class="card">
+          <div class="card-title">
+            <i class="fab fa-whatsapp"></i>
+            <h3>Kirim via WhatsApp</h3>
+          </div>
+          <div class="form-group">
+            <label>📱 Nomor WhatsApp</label
+            ><input
+              type="tel"
+              id="waNumber"
+              class="form-control"
+              placeholder="6281234567890"
+              value="6289676529928"
+            /><small>Format: 62xxx (tanpa + atau 0 di depan)</small>
+          </div>
+          <div class="form-group">
+            <label>📅 Periode</label
+            ><select id="waPeriod" class="form-control">
+              <option value="today">Hari Ini</option>
+              <option value="week">Minggu Ini</option>
+              <option value="month">Bulan Ini</option>
+            </select>
+          </div>
+          <button id="sendWABtn" class="btn-primary wa-btn">
+            <i class="fab fa-whatsapp"></i> Kirim Laporan
+          </button>
+        </div>
+      </div>
+
+      <!-- Reset Data -->
+      <div id="page-reset" class="page">
+        <div class="card">
+          <div class="card-title">
+            <i class="fas fa-sync-alt"></i>
+            <h3>Reset Data</h3>
+          </div>
+          <div class="info-banner warning">
+            <i class="fas fa-exclamation-triangle"></i
+            ><span>⚠️ Reset harian: hapus transaksi HARI INI saja</span>
+          </div>
+          <div class="reset-stats">
+            <div class="reset-item">
+              <span>Transaksi Hari Ini</span><strong id="todayCount">0</strong>
+            </div>
+            <div class="reset-item">
+              <span>Donasi Hari Ini</span><strong id="todayIncome">Rp 0</strong>
+            </div>
+            <div class="reset-item">
+              <span>Penyaluran Hari Ini</span
+              ><strong id="todayExpense">Rp 0</strong>
+            </div>
+          </div>
+          <div class="checkbox-group">
+            <input type="checkbox" id="confirmReset" /><label
+              >✓ Saya yakin reset data hari ini</label
+            >
+          </div>
+          <button id="resetDailyBtn" class="btn-warning" disabled>
+            <i class="fas fa-trash-alt"></i> Reset Data Hari Ini
+          </button>
+
+          <div class="divider"></div>
+
+          <div class="info-banner danger">
+            <i class="fas fa-exclamation-circle"></i
+            ><span>⚠️ RESET SEMUA DATA: Menghapus SEMUA data</span>
+          </div>
+          <div class="checkbox-group">
+            <input type="checkbox" id="confirmResetAll" /><label
+              >✓ Saya mengerti konsekuensinya</label
+            >
+          </div>
+          <button id="resetAllBtn" class="btn-danger" disabled>
+            <i class="fas fa-trash-alt"></i> Reset Semua Data
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <!-- Modal Campaign -->
+    <div id="campaignModal" class="modal">
+      <div class="modal-box">
+        <span class="modal-close">&times;</span>
+        <h3 id="campaignModalTitle">Tambah Campaign</h3>
+        <form id="campaignForm">
+          <input type="hidden" id="editCampaignId" />
+          <div class="form-group">
+            <label>Judul Campaign</label
+            ><input
+              type="text"
+              id="campaignTitle"
+              class="form-control"
+              required
+            />
+          </div>
+          <div class="form-group">
+            <label>Deskripsi</label
+            ><textarea
+              id="campaignDesc"
+              rows="3"
+              class="form-control"
+              required
+            ></textarea>
+          </div>
+          <div class="form-group">
+            <label>Target Dana (Rp)</label
+            ><input
+              type="number"
+              id="campaignTarget"
+              class="form-control"
+              required
+              min="1"
+            />
+          </div>
+          <div class="form-group">
+            <label>Lokasi</label
+            ><input type="text" id="campaignLocation" class="form-control" />
+          </div>
+          <div class="form-group">
+            <label>Status</label
+            ><select id="campaignStatus" class="form-control">
+              <option value="active">Aktif</option>
+              <option value="completed">Selesai</option>
+            </select>
+          </div>
+          <button type="submit" class="btn-primary full-width">Simpan</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Modal Penerima Manfaat -->
+    <div id="beneficiaryModal" class="modal">
+      <div class="modal-box">
+        <span class="modal-close">&times;</span>
+        <h3 id="beneficiaryModalTitle">Tambah Penerima</h3>
+        <form id="beneficiaryForm">
+          <input type="hidden" id="editBeneficiaryId" />
+          <div class="form-group">
+            <label>Nama</label
+            ><input
+              type="text"
+              id="beneficiaryName"
+              class="form-control"
+              required
+            />
+          </div>
+          <div class="form-group">
+            <label>Alamat</label
+            ><input
+              type="text"
+              id="beneficiaryAddress"
+              class="form-control"
+              required
+            />
+          </div>
+          <div class="form-group">
+            <label>Kontak</label
+            ><input type="text" id="beneficiaryContact" class="form-control" />
+          </div>
+          <div class="form-group">
+            <label>Keterangan</label
+            ><textarea
+              id="beneficiaryDesc"
+              rows="2"
+              class="form-control"
+            ></textarea>
+          </div>
+          <button type="submit" class="btn-primary full-width">Simpan</button>
+        </form>
+      </div>
+    </div>
+
+    <script src="script.js"></script>
+  </body>
+</html>
